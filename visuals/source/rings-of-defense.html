@@ -1,0 +1,174 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Rings of Defense</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: one big circular drawing, a caption card beside it on wide screens and under it on phones. */
+:root {
+  --bg: #f2f6f4; --surface: #ffffff; --ink: #14211c; --muted: #586a63; --line: #b9c8c1;
+  --accent: #0f7a5a; --on-accent: #ffffff; --breach: #c2452d; --breach-soft: #f6ddd6;
+  --display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1513; --surface: #15201d; --ink: #e3ece8; --muted: #94a7a0; --line: #3a4d46;
+  --accent: #3fc496; --on-accent: #06231a; --breach: #f0806a; --breach-soft: #47241c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1513; --surface: #15201d; --ink: #e3ece8; --muted: #94a7a0; --line: #3a4d46;
+  --accent: #3fc496; --on-accent: #06231a; --breach: #f0806a; --breach-soft: #47241c; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 24px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { margin: 2px 0 6px; font-family: var(--display); font-size: 28px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+#rings { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+#rings circle.band { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; cursor: pointer; transition: fill 0.35s; }
+#rings circle.band.active { fill: var(--accent); stroke: var(--accent); }
+#rings circle.band.breached { fill: var(--breach-soft); }
+#rings text { font-family: var(--display); font-weight: 600; font-size: 15px; fill: var(--ink); text-anchor: middle; pointer-events: none; transition: fill 0.35s; }
+#rings text.active { fill: var(--on-accent); }
+#rings text.breached { fill: var(--muted); }
+#orbit { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 7; transition: stroke 0.35s; }
+#orbit.active { stroke: var(--accent); stroke-width: 2.5; }
+#intruder { fill: var(--breach); stroke: var(--bg); stroke-width: 2; }
+#drill { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.side { display: grid; gap: 14px; min-width: 0; }
+.say { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; min-height: 15.5em; align-content: start; }
+#lead { margin: 0; font-size: 13px; color: var(--breach); font-weight: 600; min-height: 1.5em; }
+h2 { margin: 0; font-family: var(--display); font-size: 21px; font-weight: 700; line-height: 1.2; }
+#what { margin: 0; font-size: 16px; }
+#real { margin: 0; color: var(--muted); font-size: 14px; }
+#status { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+.steps button { font-size: 13px; }
+.steps button[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.key { gap: 8px 16px; font-size: 12.5px; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+@media (max-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr); gap: 14px; } h1 { font-size: 23px; } .say { min-height: 14em; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Home SOC, explained</p>
+    <h1>What an intruder has to get through</h1>
+    <p class="lede">No single lock is trusted. Each ring assumes the one outside it has already failed. Follow the red dot inward, or tap a ring.</p>
+  </header>
+  <div class="stage">
+    <svg id="rings" viewBox="0 0 440 440" role="img" aria-label="Five rings of defense around a safe, with a practice orbit on the outside">
+      <circle id="orbit" cx="220" cy="220" r="208"></circle>
+    </svg>
+    <div class="side">
+      <div class="say" aria-live="polite">
+        <p id="lead"></p>
+        <h2 id="name"></h2>
+        <p id="what"></p>
+        <p id="real"></p>
+        <p id="status"></p>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="row">
+        <button id="bk" type="button">Back</button>
+        <button id="pp" type="button">Pause</button>
+        <button id="nx" type="button">Next</button>
+      </div>
+      <div class="row key">
+        <span><i style="background:var(--breach)"></i>Intruder</span>
+        <span><i style="background:var(--accent)"></i>The ring doing the stopping</span>
+        <span><i style="background:var(--breach-soft);border:1px solid var(--line)"></i>Assumed to have failed</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  /* EDIT ME: one entry per ring, from the outside in. The last entry is the practice orbit.
+     name = label on the ring, what = the plain idea, real = the actual part, status = where it stands. */
+  var RINGS = [
+    { name: "Front gate", what: "There is one guarded way in from outside.",
+      real: "In the lab: the router is the edge of the home network, and remote access comes in through its encrypted VPN tunnel.", status: "Running" },
+    { name: "ID check", what: "A stolen password alone does not open an account.",
+      real: "In the lab: two-factor sign-in on the main accounts, and a password manager so every password is long and different.", status: "Two-factor on · password manager being rolled out" },
+    { name: "Inner doors", what: "Getting into one room does not open the others.",
+      real: "In the lab: the alert database is closed to the network. The AI assistant gets a read-only account and a key that can do one thing only.", status: "Running" },
+    { name: "Guards", what: "Someone is watching inside, and raises the alarm.",
+      real: "In the lab: Defender and ransomware protection on the PC, with Sysmon and Wazuh recording and alerting on what happens.", status: "Running · ransomware protection in audit mode" },
+    { name: "The safe", what: "If every ring fails, a locked copy still survives.",
+      real: "In the lab: backups go into an encrypted vault on a separate drive.", status: "Running" },
+    { name: "Practice", what: "A ring nobody tests is a ring nobody can trust.",
+      real: "In the lab: practice drills, an attack lab VM, and tests that try to fool the AI reviewers.", status: "Drills running · lab and reviewer tests still to run" }
+  ];
+
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("rings"), orbit = document.getElementById("orbit");
+  var CX = 220, CY = 220, R = [190, 155, 120, 85, 50], DX = -0.82, DY = 0.57;
+  var bands = [], labels = [];
+  R.forEach(function (r, n) {
+    var c = document.createElementNS(NS, "circle"); c.setAttribute("cx", CX); c.setAttribute("cy", CY); c.setAttribute("r", r); c.setAttribute("class", "band");
+    c.addEventListener("click", function () { setPlay(false); show(n); });
+    svg.appendChild(c); bands.push(c);
+  });
+  R.forEach(function (r, n) {
+    var t = document.createElementNS(NS, "text"), inner = R[n + 1] || 0;
+    t.setAttribute("x", CX); t.setAttribute("y", n === R.length - 1 ? CY + 5 : CY - (r + inner) / 2 + 5); t.textContent = RINGS[n].name;
+    svg.appendChild(t); labels.push(t);
+  });
+  function dot(id) { var c = document.createElementNS(NS, "circle"); c.setAttribute("id", id); c.setAttribute("r", 8); svg.appendChild(c); return c; }
+  var intruder = dot("intruder"), drill = dot("drill");
+
+  var stepsEl = document.getElementById("steps"), chips = [];
+  RINGS.forEach(function (g, n) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = (n + 1) + ". " + g.name;
+    b.addEventListener("click", function () { setPlay(false); show(n); });
+    stepsEl.appendChild(b); chips.push(b);
+  });
+
+  var pp = document.getElementById("pp");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var i = 0, t0 = performance.now(), playing = !reduce, TRAVEL = 1300, TOTAL = 6000, r0 = 216, r1 = 216;
+  function stopRadius(n) { return n < R.length ? R[n] + 10 : 216; }
+  function putIntruder(r) { intruder.setAttribute("cx", CX + DX * r); intruder.setAttribute("cy", CY + DY * r); }
+  function show(n) {
+    var prev = i; i = (n + RINGS.length) % RINGS.length; t0 = performance.now();
+    var g = RINGS[i], practice = i === RINGS.length - 1;
+    document.getElementById("lead").textContent = practice ? "And around all of it:" : i === 0 ? "An intruder arrives from outside." : "Suppose “" + RINGS[i - 1].name.toLowerCase() + "” failed. Next:";
+    document.getElementById("name").textContent = g.name;
+    document.getElementById("what").textContent = g.what;
+    document.getElementById("real").textContent = g.real;
+    document.getElementById("status").textContent = "Status: " + g.status;
+    bands.forEach(function (c, k) {
+      var cls = practice ? "" : k === i ? " active" : k < i ? " breached" : "";
+      c.setAttribute("class", "band" + cls); labels[k].setAttribute("class", cls.trim());
+    });
+    orbit.setAttribute("class", practice ? "active" : "");
+    chips.forEach(function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
+    intruder.style.display = practice ? "none" : ""; drill.style.display = practice ? "" : "none";
+    r0 = (i === 0 || prev > i) ? 216 : stopRadius(prev); r1 = stopRadius(i);
+    if (!practice) putIntruder(playing ? r0 : r1);
+    putDrill(0);
+  }
+  function putDrill(a) { drill.setAttribute("cx", CX + 208 * Math.cos(a)); drill.setAttribute("cy", CY + 208 * Math.sin(a)); }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!playing) return;
+    var el = now - t0, u = Math.min(1, el / TRAVEL), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    if (i === RINGS.length - 1) putDrill(el / 900 - Math.PI / 2);
+    else { putIntruder(r0 + (r1 - r0) * e + (u >= 1 ? 2 * Math.abs(Math.sin(el / 240)) : 0)); }
+    if (el > TOTAL) show(i + 1);
+  }
+  function setPlay(v) { playing = v; pp.textContent = v ? "Pause" : "Play"; if (v) t0 = performance.now(); else if (i < RINGS.length - 1) putIntruder(r1); }
+  pp.addEventListener("click", function () { setPlay(!playing); });
+  document.getElementById("nx").addEventListener("click", function () { setPlay(false); show(i + 1); });
+  document.getElementById("bk").addEventListener("click", function () { setPlay(false); show(i - 1); });
+  pp.textContent = playing ? "Pause" : "Play";
+  show(0); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

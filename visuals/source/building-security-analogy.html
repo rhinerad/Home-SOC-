@@ -1,0 +1,165 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Building Security Analogy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow column. A two-column board of stations, a caption under it, then the controls. */
+:root {
+  --bg: #f5f5fa; --surface: #ffffff; --ink: #1c1b2e; --muted: #5f5d78; --line: #d5d4e3; --line-strong: #a9a7c2;
+  --ai-bg: #e7e4fb; --ai-ink: #43379c;
+  --footage: #15936b; --alarm: #d8463f; --slip: #6d5fd6; --on-token: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121120; --surface: #1b1a2c; --ink: #e6e5f2; --muted: #9d9bb8; --line: #34324d; --line-strong: #5a5780;
+  --ai-bg: #2c2859; --ai-ink: #c9c2ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121120; --surface: #1b1a2c; --ink: #e6e5f2; --muted: #9d9bb8; --line: #34324d; --line-strong: #5a5780;
+  --ai-bg: #2c2859; --ai-ink: #c9c2ff; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 620px; margin: 0 auto; padding-block: 24px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { margin: 2px 0 6px; font-family: var(--display); font-size: 26px; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 60ch; }
+#board { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.st { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 38px 10px 12px; min-width: 0; transition: opacity 0.3s, border-color 0.3s; }
+.st.dim { opacity: 0.42; }
+.st.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.st .nm { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 600; font-size: 15px; line-height: 1.25; }
+.st svg { width: 20px; height: 20px; flex: none; }
+.st .sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.ai { font-family: var(--body); font-size: 11px; font-weight: 600; background: var(--ai-bg); color: var(--ai-ink); border-radius: 5px; padding: 0 5px; }
+.wide { grid-column: 1 / span 2; } .right { grid-column: 2; }
+#tk { position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--on-token); pointer-events: none; will-change: transform; border: 2px solid var(--bg); }
+#tk svg { width: 17px; height: 17px; }
+.say { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-height: 9.5em; align-content: start; }
+#cap { margin: 0; font-size: 16px; line-height: 1.45; }
+#real { margin: 0; font-size: 13.5px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button { font: inherit; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#ct { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.key { gap: 8px 16px; font-size: 12.5px; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; color: var(--on-token); }
+.key i svg { width: 12px; height: 12px; }
+@media (max-width: 420px) { h1 { font-size: 22px; } .st .nm { font-size: 14px; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Home SOC, explained</p>
+    <h1>A building with cameras, a guard desk and a night intern</h1>
+    <p class="lede">Each station is a part of the home security operations center. The small grey line under each name is the real part.</p>
+  </header>
+  <div id="board"><div id="tk"></div></div>
+  <div class="say" aria-live="polite"><p id="cap"></p><p id="real"></p></div>
+  <div class="row">
+    <button id="bk" type="button">Back</button>
+    <button id="pp" type="button">Pause</button>
+    <button id="nx" type="button">Next</button>
+    <span id="ct"></span>
+  </div>
+  <div class="row key" id="key"></div>
+</main>
+
+<script>
+(function () {
+  var IC = {
+    cam: '<path d="M3 8l12-3 2 6-12 3z"/><path d="M17 9l3 1M8 14v4H4"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+    user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/>',
+    pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 20h7"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+    video: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l5-3v8l-5-3z"/>',
+    note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/>'
+  };
+  function svg(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
+
+  /* The stations, in the order they sit on the board: [id, icon, analogy name, real part, is it an AI?, extra class] */
+  var STATIONS = [
+    ["s1", "cam", "Cameras", "PC sensors", 0, ""],
+    ["s2", "bell", "Fire drill", "Practice drills", 0, ""],
+    ["s3", "shield", "Guard desk and rulebook", "Wazuh on the Dell", 0, "wide"],
+    ["s4", "screen", "Alarm panel", "SOC Console", 0, ""],
+    ["s5", "user", "Night intern", "AI assistant", 1, ""],
+    ["s7", "clip", "Checklist clerk", "Code gate", 0, ""],
+    ["s6", "box", "Practice room", "Sandbox VM", 0, ""],
+    ["s8", "users", "Inspectors", "Two AI reviewers", 1, ""],
+    ["s9", "pen", "Owner signs", "You approve", 0, ""],
+    ["s10", "key", "Locksmith", "Apply script", 0, "right"]
+  ];
+  var F = ["--footage", "video"], A = ["--alarm", "bell"], C = ["--slip", "note"];
+  /* The story: from station, to station, what travels, the analogy line, the real line */
+  var STEPS = [
+    ["s1", "s3", F, "Cameras all over the building send their footage to the guard desk.", "In the SOC: Sysmon, Defender and PowerShell logs on the PC go to Wazuh on the Dell."],
+    ["s2", "s3", F, "A fire drill sets off a fake emergency on purpose, to prove the alarms really ring.", "In the SOC: the practice drills and the attack lab."],
+    ["s3", "s3", A, "The guard checks the footage against the rulebook. Most of it is routine. Anything suspicious sets off an alarm.", "In the SOC: Wazuh rules turn logs into alerts."],
+    ["s3", "s4", A, "The alarm lights up the panel the owner watches.", "In the SOC: the Wazuh SOC Console on the PC."],
+    ["s3", "s5", A, "A night intern reads every alarm and leaves a note about it. The intern has no keys to anything.", "In the SOC: the read-only AI assistant drafting triage notes."],
+    ["s5", "s6", C, "The intern thinks a rule should change and writes a suggestion slip. It is tried first in a sealed practice room: a copy of the guard desk with no doors out.", "In the SOC: the sandbox VM with no network."],
+    ["s6", "s7", C, "A clerk with a checklist confirms the slip only asks for things on the allowed list.", "In the SOC: the code gate. Plain code, no AI."],
+    ["s7", "s8", C, "Two inspectors from different firms read only the slip, never the intern's sales pitch.", "In the SOC: two AI reviewers from different model families, shown only the change."],
+    ["s8", "s9", C, "The building owner signs the slip by hand.", "In the SOC: a typed approval on the Dell."],
+    ["s9", "s10", C, "A locksmith copies the old rulebook page, then makes exactly the change on the signed slip. Nothing more.", "In the SOC: the apply script, which takes a backup first."],
+    ["s10", "s3", C, "The rulebook at the guard desk is updated. If the alarms stop working, the locksmith puts the old page back.", "In the SOC: the live check and automatic rollback on Wazuh."]
+  ];
+
+  var board = document.getElementById("board"), tk = document.getElementById("tk");
+  STATIONS.forEach(function (s) {
+    var d = document.createElement("div"); d.className = "st " + s[5]; d.id = s[0];
+    d.innerHTML = '<span class="nm">' + svg(s[1]) + "<span></span>" + (s[4] ? '<span class="ai">AI</span>' : "") + '</span><span class="sub"></span>';
+    d.querySelector(".nm span").textContent = s[2]; d.querySelector(".sub").textContent = s[3];
+    board.insertBefore(d, tk);
+  });
+  [["--footage", "video", "Footage (a log)"], ["--alarm", "bell", "Alarm (an alert)"], ["--slip", "note", "Suggestion slip (a change)"]].forEach(function (k) {
+    var s = document.createElement("span"); s.innerHTML = '<i style="background:var(' + k[0] + ')">' + svg(k[1]) + "</i>";
+    s.appendChild(document.createTextNode(k[2])); document.getElementById("key").appendChild(s);
+  });
+
+  var cap = document.getElementById("cap"), real = document.getElementById("real"), ct = document.getElementById("ct"), pp = document.getElementById("pp");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var i = 0, t0 = performance.now(), playing = !reduce, TRAVEL = 1400, TOTAL = 5400, p0 = [0, 0], p1 = [0, 0];
+  function corner(id) { var e = document.getElementById(id); return [e.offsetLeft + e.offsetWidth - 22, e.offsetTop + 22]; }
+  function place(u, sc) {
+    var e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    tk.style.transform = "translate(" + (p0[0] + (p1[0] - p0[0]) * e - 15).toFixed(1) + "px," + (p0[1] + (p1[1] - p0[1]) * e - 15).toFixed(1) + "px) scale(" + sc.toFixed(2) + ")";
+  }
+  function show(n) {
+    i = (n + STEPS.length) % STEPS.length; t0 = performance.now();
+    var s = STEPS[i];
+    cap.textContent = s[3]; real.textContent = s[4]; ct.textContent = (i + 1) + " / " + STEPS.length;
+    tk.style.background = "var(" + s[2][0] + ")"; tk.innerHTML = svg(s[2][1]);
+    p0 = corner(s[0]); p1 = corner(s[1]);
+    STATIONS.forEach(function (x) {
+      var g = document.getElementById(x[0]);
+      g.classList.toggle("dim", x[0] !== s[0] && x[0] !== s[1]); g.classList.toggle("on", x[0] === s[1]);
+    });
+    place(playing ? 0 : 1, 1);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!playing) return;
+    var el = now - t0, s = STEPS[i];
+    place(Math.min(1, el / TRAVEL), s[0] === s[1] ? 1 + 0.25 * Math.abs(Math.sin(el / 260)) : 1);
+    if (el > TOTAL) show(i + 1);
+  }
+  function setPlay(v) { playing = v; pp.textContent = v ? "Pause" : "Play"; if (v) t0 = performance.now(); else place(1, 1); }
+  pp.addEventListener("click", function () { setPlay(!playing); });
+  document.getElementById("nx").addEventListener("click", function () { setPlay(false); show(i + 1); });
+  document.getElementById("bk").addEventListener("click", function () { setPlay(false); show(i - 1); });
+  window.addEventListener("resize", function () { p0 = corner(STEPS[i][0]); p1 = corner(STEPS[i][1]); if (!playing) place(1, 1); });
+  pp.textContent = playing ? "Pause" : "Play";
+  show(0); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
