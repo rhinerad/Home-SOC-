@@ -65,7 +65,7 @@ to the live system.
 The same flow as a diagram. Only plain code and a person can say yes to the live system.
 
 ```mermaid
-flowchart LR
+flowchart TD
     T[Ticket I confirmed] --> P[Proposer model<br/>ticks boxes on a form]
     P --> C[Code builds the rule<br/>and hashes the change]
     C --> S[Disposable VM<br/>rehearses it on sample logs]
