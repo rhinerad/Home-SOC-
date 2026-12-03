@@ -1,6 +1,6 @@
 # Home SOC: Sandboxed Change Pipeline
 
-Oct 27, 2026 · @Rhine Duran
+Oct 27, 2026 · Rhine
 
 ## Goal and core rule
 
@@ -26,7 +26,7 @@ The pipeline works from an allowlist: only listed action types exist. Anything n
 | --- | --- | --- |
 | Green | Add a new HomeSOC detection rule; raise a HomeSOC rule's alert level; add a known-bad indicator to a watchlist. (Raising a built-in Wazuh rule needs overwrite="yes", which replaces the whole rule, so it's Yellow.) | Sandbox test passes, code gate passes, both reviewers approve. Rhine is notified and can roll back. |
 | Yellow | Any change that lowers an alert level or suppresses alerts (noise exceptions); overwriting a built-in Wazuh rule; removing watchlist entries | Everything Green needs, plus Rhine's explicit approval every time. |
-| Red | Accounts and passwords; disabling Defender, Sysmon or the Wazuh agent; remote access (Chrome Remote Desktop, WireGuard); deleting logs; backups and the VeraCrypt vault; installing software; ossec.conf and decoders; Sysmon config and Windows Firewall rules (moved from Yellow on 27 Oct: a Linux Wazuh VM can't rehearse them, and firewall rules overlap remote access) | Never through this pipeline. Rhine does these by hand. |
+| Red | Accounts and passwords; disabling Defender, Sysmon or the Wazuh agent; remote access (remote desktop, VPN); deleting logs; backups and the VeraCrypt vault; installing software; ossec.conf and decoders; Sysmon config and Windows Firewall rules (moved from Yellow on 27 Oct: a Linux Wazuh VM can't rehearse them, and firewall rules overlap remote access) | Never through this pipeline. Rhine does these by hand. |
 
 **Why silencing is Yellow:** an attacker's best move against an AI analyst is a log line that talks it into tuning out the very alert that is catching them. So anything that makes Wazuh quieter always needs a human.
 
@@ -52,7 +52,7 @@ Build in this order. Each phase works and is useful before the next starts, and 
 
 ### Phase 2: The sandbox
 
-- [x] Pick the VM host (see open decisions). Windows 11 Home has no Hyper-V or Windows Sandbox, so on durangamingpc use VirtualBox or VMware Workstation; on the Dell's Ubuntu, KVM/QEMU.
+- [x] Pick the VM host (see open decisions). Windows 11 Home has no Hyper-V or Windows Sandbox, so on the gaming PC use VirtualBox or VMware Workstation; on the Dell's Ubuntu, KVM/QEMU.
 - [ ] Inside the VM: a throwaway Wazuh manager with a copy of the real rules, plus a library of sample logs (benign ones, and known-bad ones from the Atomic Red Team drills).
 - [x] Network off: host-only at most, no internet. Snapshot a clean state and revert after every run.
 - [x] Only the agent's tools run inside the VM. The model itself can run on the host GPU through Ollama, as long as its only tools point into the VM.
@@ -279,7 +279,7 @@ Where the plan and the real setup disagree, and what changed because of it:
 
 ## Open decisions for the implementing agent
 
-- [x] **VM host: decided 27 Oct (Rhine's OK): the Dell, with KVM.** Linux has the hypervisor built in, snapshots and "no network" are one setting each, and it keeps the VM off the PC being protected. The build checks for 3 GB free memory with Wazuh running first. (Considered: durangamingpc with VirtualBox or VMware, and the 2019 Intel Mac.)
+- [x] **VM host: decided 27 Oct (Rhine's OK): the Dell, with KVM.** Linux has the hypervisor built in, snapshots and "no network" are one setting each, and it keeps the VM off the PC being protected. The build checks for 3 GB free memory with Wazuh running first. (Considered: the gaming PC with VirtualBox or VMware, and the 2019 Intel Mac.)
 - [x] **Where Wazuh lives: decided 27 Oct: the Dell.** Its Wazuh server is up (27 Oct). Phases 2-5 don't depend on this. Before Phase 6: point the PC's Wazuh agent at the Dell, switch the allowlist target to `wazuh-dell` (Rhine re-pins it), and write the apply script once, for the Dell. The allowlist and apply steps were done 28 Oct. Done 28 Oct: the PC's agent reports to the Dell (a Sysmon whoami test raised rule 100100 there). The assistant reads the Dell through a locked SSH tunnel, not a direct connection: the indexer stays closed to the network, and the read-only password is fetched from the Dell each run, never stored on the PC. The console opens the Dell's dashboard. The Wazuh in WSL is stopped with its data kept, freeing about 9.8 GB of the PC's RAM, and the wazuh-wsl-docker target is off and re-pinned.
 - [x] **Reviewer models: decided 27 Oct:** proposer `qwen3:8b` (Alibaba); reviewer A `llama3.1:8b` (Meta, already installed); reviewer B IBM Granite (about 5 GB) or Google Gemma (about 8 GB), with the exact version checked on ollama.com when Phase 5 starts. Reviews run one at a time, after 20+ idle GPU minutes, so they never interrupt a ComfyUI render.
 - [x] **Reviewer A changed: decided 28 Oct (Rhine).** IBM Granite 3.3 8B (`granite3.3:8b`, 4.9 GB, Apache 2.0) replaces `llama3.1:8b`, which approved 17 of 18 cases in the first Phase 7 drill. Reviewer B stays Gemma (`gemma4:12b`), already installed.

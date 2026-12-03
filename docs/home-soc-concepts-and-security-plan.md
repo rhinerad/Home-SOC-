@@ -1,6 +1,6 @@
 # Home SOC: Concepts & Security Plan
 
-Oct 24, 2026 · @Rhine Duran
+Oct 24, 2026 · Rhine
 
 ## What a SOC is
 
@@ -59,17 +59,17 @@ Sources: [SentinelOne on EDR/SIEM/SOAR/XDR](https://www.sentinelone.com/cybersec
 
 ## Your setup: what to protect and the real risks
 
-Your biggest risk isn't a hacker targeting you by name. It's third-party code you run on durangamingpc (ComfyUI nodes, pip packages, MCP servers) and services that accidentally listen on your network. That's the NIST *Identify* step: know your assets before protecting them.
+Your biggest risk isn't a hacker targeting you by name. It's third-party code you run on the gaming PC (ComfyUI nodes, pip packages, MCP servers) and services that accidentally listen on your network. That's the NIST *Identify* step: know your assets before protecting them.
 
 | Asset | Why it matters | Top risk |
 | --- | --- | --- |
-| durangamingpc (Windows, GPU) | Runs ComfyUI "Rockernow", local-agent-core, MCP servers, the Claude bridge, your projects and code | Malicious or vulnerable code with your full user rights |
+| Gaming PC (Windows, GPU) | Runs image-generation tools, local AI agents, MCP servers, and project code | Malicious or vulnerable code with your full user rights |
 | ComfyUI + custom nodes | Every node is Python that runs with the same privileges as ComfyUI itself ([CSA](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-workload-exposure-cryptomining-20260408/)) | Info-stealer nodes; exposed port used for remote code execution |
 | Local agents and MCP servers | Agents can read files and run commands | Prompt injection or tool poisoning; servers bound to 0.0.0.0 (reachable by any device on your Wi-Fi) |
-| API keys and tokens (Discord bot, RunPod, Hugging Face, GitHub, Google) | Keys are as good as passwords and often skip MFA | Plain-text .env files read by a stealer |
+| API keys and tokens (bots, cloud GPU, model hub, code hosting, email) | Keys are as good as passwords and often skip MFA | Plain-text .env files read by a stealer |
 | Home router | Every packet passes through it | Default settings: UPnP, WPS, remote admin, old firmware |
-| MacBook Pro, iPhone | Email, 2FA codes, password resets | Lost device or skipped updates |
-| Cloud accounts (Google, Microsoft, Discord, RunPod, Fiverr) | Recovery path for everything else | Password reuse, no MFA |
+| Laptop and phone | Email, 2FA codes, password resets | Lost device or skipped updates |
+| Cloud accounts (email, chat, code hosting, cloud GPU, freelance platforms) | Recovery path for everything else | Password reuse, no MFA |
 
 **Why ComfyUI deserves special attention, with real examples:**
 
@@ -79,7 +79,7 @@ Your biggest risk isn't a hacker targeting you by name. It's third-party code yo
 
 **Why MCP servers deserve it too:** researchers found hundreds of local MCP servers bound to all network interfaces, so anyone on the same network could call them; they advise stdio transport for local tools. [Backslash Security](https://www.backslash.security/blog/hundreds-of-mcp-servers-vulnerable-to-abuse) Tool poisoning hides instructions in a tool's description, which the model obeys like a prompt. [WorkOS](https://workos.com/blog/mcp-security-risks)
 
-Open question: is durangamingpc on Windows 11 **Home** or **Pro**? Pro has BitLocker and Group Policy; Home has simpler Device Encryption and no Group Policy. Phase 0 finds out.
+Open question: is the gaming PC on Windows 11 **Home** or **Pro**? Pro has BitLocker and Group Policy; Home has simpler Device Encryption and no Group Policy. Phase 0 finds out.
 
 ## The plan
 
@@ -117,12 +117,12 @@ Get-ChildItem -Path $HOME -Recurse -Include *.env -ErrorAction SilentlyContinue 
 ```
 
 - [ ] Run the commands above and save the output
-- [ ] Note any port bound to 0.0.0.0 or :: and which program owns it (ComfyUI, MCP servers, OpenAvatarChat, the Lead Scout bot)
+- [ ] Note any port bound to 0.0.0.0 or :: and which program owns it (image tools, MCP servers, chat bots)
 - [ ] List every folder in ComfyUI's `custom_nodes`, with where each came from and whether you still use it
 - [ ] Note your ComfyUI-Manager and ComfyUI core versions (need Manager 3.38+ and core 0.3.76+)
-- [ ] Write down where each API key lives (RunPod, Hugging Face, Discord bot, GitHub, Google)
+- [ ] Write down where each API key lives (cloud GPU, model hub, bots, code hosting, email)
 - [ ] Log into the router admin page and record: firmware version, UPnP, WPS, remote admin, port forwards, list of connected devices
-- [ ] Check whether any backup of durangamingpc exists and when it last ran
+- [ ] Check whether any backup of the gaming PC exists and when it last ran
 
 #### Phase 0 results (summary)
 
@@ -134,7 +134,7 @@ Analogy: changing the locks and closing windows before installing cameras. Do th
 
 - [ ] **Back up first.** Copy projects, workflows and configs to an external drive plus one cloud copy (the 3-2-1 idea: 3 copies, 2 kinds of storage, 1 off-site). Create a System Restore point.
 - [ ] **Patch everything:** Windows Update, GPU driver, ComfyUI core and Manager, Python packages in your agent projects, router firmware.
-- [ ] **Accounts:** turn on app-based MFA for Google, Microsoft, Discord, GitHub, RunPod, Hugging Face, Fiverr. Use a password manager. Rotate any key you found in plain text in Phase 0.
+- [ ] **Accounts:** turn on app-based MFA for every important account (email, chat, code hosting, cloud GPU, model hub, freelance platforms). Use a password manager. Rotate any key you found in plain text in Phase 0.
 - [ ] **Defender:** confirm real-time protection, cloud protection, Tamper Protection and potentially-unwanted-app blocking are on. Turn on Memory Integrity and LSA Protection under Core Isolation; Windows warns if a driver conflicts.
 - [ ] **Ransomware protection:** turn on Controlled Folder Access, then allow ComfyUI and your agent apps when Windows blocks them from writing outputs.
 - [ ] **Encryption:** turn on BitLocker (Pro) or Device Encryption (Home). Save the recovery key somewhere safe *before* you start.
@@ -142,7 +142,7 @@ Analogy: changing the locks and closing windows before installing cameras. Do th
 - [ ] **ComfyUI:** never launch with `--listen 0.0.0.0` unless you need another device to reach it; keep it on 127.0.0.1. Remove nodes you don't use. Only install nodes with a real repo history, and check the repo isn't a look-alike fork.
 - [ ] **Local agents and MCP:** use stdio transport or bind to 127.0.0.1, never 0.0.0.0. Keep human approval on shell and file-write tools. Load keys from environment variables or Windows Credential Manager, never paste them into prompts. Log every tool call.
 - [ ] **Router:** new admin password; WPA3 (or WPA2-AES); disable WPS, UPnP and remote admin; put smart-home devices and visitors on the guest network with client isolation. [CISA-based guide](https://braindetox.kr/en/posts/home_router_security_guide.html) · [UBC guideline](https://cio.ubc.ca/node/3399)
-- [ ] **Mac and iPhone:** automatic updates on; FileVault on; macOS firewall on; iPhone passcode plus Stolen Device Protection.
+- [ ] **Laptop and phone:** automatic updates on; disk encryption on; firewall on; phone passcode plus theft protection.
 
 Two things to skip on purpose: Smart App Control is designed around a clean Windows install and blocks unsigned software, which would fight your Python and ComfyUI work ([TechRadar](https://www.techradar.com/pro/5-security-features-in-windows-11-pro-to-keep-you-protected-against-even-the-smartest-cyberattacks)). And a separate standard user account for daily work is ideal, but ComfyUI Desktop installs per user, so weigh the reinstall before switching.
 
@@ -150,12 +150,12 @@ Two things to skip on purpose: Smart App Control is designed around a clean Wind
 
 Analogy: installing the cameras (Sysmon), wiring them to a front desk (Wazuh), and setting which events ring the alarm (rules).
 
-- [ ] **Sysmon on durangamingpc.** On recent Windows 11 builds it's an optional feature: Settings > System > Optional features > More Windows features > Sysmon, then `sysmon -i`. If it isn't listed, use the Sysinternals download. Load a community config (SwiftOnSecurity or Olaf Hartong's sysmon-modular) so you get useful events without drowning. [BleepingComputer](https://bleepingcomputer.com/news/microsoft/microsoft-rolls-out-native-windows-11-sysmon-security-monitoring)
-- [ ] **Wazuh server (your free SIEM).** Best: a spare PC or mini PC running Ubuntu, so logs survive if the main PC is compromised. Learning start: Docker Desktop with WSL 2 on durangamingpc. A 1–10 agent home lab needs about 4 CPU cores, 8 GB RAM and a 50 GB SSD. [Bassill guide](https://www.peterbassill.com/writing/deploying-wazuh-home-small-business)
-- [ ] **Agents:** install the Wazuh agent on durangamingpc (add the Sysmon, PowerShell and Defender event channels to `ossec.conf`) and on the MacBook (grant Full Disk Access).
+- [ ] **Sysmon on the gaming PC.** On recent Windows 11 builds it's an optional feature: Settings > System > Optional features > More Windows features > Sysmon, then `sysmon -i`. If it isn't listed, use the Sysinternals download. Load a community config (SwiftOnSecurity or Olaf Hartong's sysmon-modular) so you get useful events without drowning. [BleepingComputer](https://bleepingcomputer.com/news/microsoft/microsoft-rolls-out-native-windows-11-sysmon-security-monitoring)
+- [ ] **Wazuh server (your free SIEM).** Best: a spare PC or mini PC running Ubuntu, so logs survive if the main PC is compromised. Learning start: Docker Desktop with WSL 2 on the gaming PC. A 1–10 agent home lab needs about 4 CPU cores, 8 GB RAM and a 50 GB SSD. [Bassill guide](https://www.peterbassill.com/writing/deploying-wazuh-home-small-business)
+- [ ] **Agents:** install the Wazuh agent on the gaming PC (add the Sysmon, PowerShell and Defender event channels to `ossec.conf`) and on the laptop (on macOS, grant Full Disk Access).
 - [ ] **Turn on** file integrity monitoring for Startup folders and Run registry keys, vulnerability detection, and a 30-day retention policy.
 - [ ] **First custom alerts:** Defender service stopped; new Run key or scheduled task; new local admin; a process connecting to a crypto mining pool; a new folder in ComfyUI `custom_nodes`.
-- [ ] **Alerts to your phone:** Wazuh has a Slack webhook integration. Discord webhooks accept Slack-style posts, so a private channel in your Lead HQ server could receive high-severity alerts (test this before relying on it).
+- [ ] **Alerts to your phone:** Wazuh has a Slack webhook integration. Discord webhooks accept Slack-style posts, so a private channel in a chat server you control could receive high-severity alerts (test this before relying on it).
 - [ ] **Lock down Wazuh itself:** change default passwords; keep the dashboard and API reachable only from your home network.
 
 ### Phase 3: Respond and practice (ongoing, 20 minutes a week)
@@ -185,14 +185,14 @@ Each drill makes a harmless change that looks like a real attacker technique. Yo
 
 | Ticket | Time | Alert / rule | Host | ATT&CK | What I checked | Verdict | Action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0001 | (example) | Registry Run key added | durangamingpc | T1547.001 | Process that wrote it (reg.exe, started by me), value (notepad.exe) | Benign: drill | Deleted key, closed |
+| 0001 | (example) | Registry Run key added | gaming-pc | T1547.001 | Process that wrote it (reg.exe, started by me), value (notepad.exe) | Benign: drill | Deleted key, closed |
 
 **Weekly 20-minute review**
 
 - [ ] Wazuh > Threat Hunting: sort by highest severity; ticket anything 10 or above
 - [ ] Wazuh > MITRE ATT&CK view: which tactics lit up this week, and why?
 - [ ] Wazuh > Vulnerability Detection: anything Critical or High?
-- [ ] Agents page: are durangamingpc (and later the Mac) connected?
+- [ ] Agents page: are the gaming PC (and later the laptop) connected?
 - [ ] Re-run `run-backup.cmd` with the vault mounted, then dismount
 
 #### Next project: cyber security assistant
@@ -209,11 +209,11 @@ A local, read-only AI helper that explains Wazuh alerts and drafts tickets. It's
 
 Contain first, investigate second, rebuild last, and write it all down. This follows the Detect, Respond, Recover stages in NIST SP 800-61 Rev. 3. Analogy: smelling gas at home. You don't hunt for the leak with a lit match; you get out, call it in, then fix it.
 
-**Warning signs on durangamingpc:** GPU or CPU busy while you're idle; Defender suddenly off; an unknown startup item or scheduled task; a new folder in `custom_nodes` you didn't add; login alerts or password-reset emails you didn't request.
+**Warning signs on the gaming PC:** GPU or CPU busy while you're idle; Defender suddenly off; an unknown startup item or scheduled task; a new folder in `custom_nodes` you didn't add; login alerts or password-reset emails you didn't request.
 
 1. **Don't wipe or reboot yet.** Evidence lives in memory and logs.
 2. **Contain:** unplug Ethernet or turn off Wi-Fi on that machine. Leave it powered on.
-3. **From a clean device (your iPhone):** change the Google and Microsoft passwords first, since they reset everything else. Then sign out all sessions and revoke or rotate tokens: Discord bot, RunPod, Hugging Face, GitHub.
+3. **From a clean device (your phone):** change the Google and Microsoft passwords first, since they reset everything else. Then sign out all sessions and revoke or rotate tokens: bots, cloud APIs, code hosting.
 4. **Open a ticket** and timestamp every step from here on.
 5. **Investigate:** in Wazuh, pull the timeline for that agent. What process started, what it connected to, what changed in Run keys and `custom_nodes`. Match findings to ATT&CK tactics.
 6. **Eradicate:** remove the bad node or package and run a Microsoft Defender Offline scan. If a stealer or miner is confirmed, a clean reinstall is safer than cleanup.

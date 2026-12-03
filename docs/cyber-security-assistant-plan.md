@@ -1,6 +1,6 @@
 # Cyber Security Assistant: Research & Plan
 
-Oct 26, 2026 · @Rhine Duran
+Oct 26, 2026 · Rhine
 
 ## Summary
 

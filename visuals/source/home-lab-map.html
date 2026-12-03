@@ -7,7 +7,7 @@
    EDIT ME  (1 of 4)  -  THE MACHINES
    ---------------------------------------------------------------------
    One entry per machine. To remove a machine, delete its whole { ... }
-   block (for example STORMCRAFT, if it is the same box as durangamingpc).
+   block.
    The map, the flows and the tour all adjust on their own.
 
    id     short internal name, no spaces. The tour refers to it.
@@ -33,29 +33,28 @@
    ===================================================================== */
 const MACHINES = [
   {
-    id: "router", name: "ASUS router", short: "network edge",
+    id: "router", name: "Home router", short: "network edge",
     role: "router", kind: "router", pos: [0, 0],
     what: "The edge of the home network. Every machine talks through it, and it is the only way in from outside.",
     runs: ["The home network every machine plugs into", "The VPN endpoint for remote access"],
     never: ["Runs jobs", "Stores project data"]
   },
   {
-    id: "durangamingpc", name: "durangamingpc", short: "GPU worker",
+    id: "gamingpc", name: "Gaming PC", short: "GPU worker",
     role: "gpu", kind: "tower", pos: [-4, -7.5],
     what: "Windows gaming PC with an RTX 5080 (16 GB). It does the heavy GPU work.",
     runs: ["ComfyUI image and video renders", "The local agent's main model"],
     never: ["More than one GPU job at a time", "Takes a new ticket while its GPU is busy"]
   },
   {
-    /* Rhine: if STORMCRAFT is the same machine as durangamingpc, delete this block. */
-    id: "stormcraft", name: "STORMCRAFT", short: "GPU worker",
+    id: "gpupc2", name: "GPU PC 2", short: "GPU worker",
     role: "gpu", kind: "tower", pos: [4, -7.5],
     what: "Compute PC with an RTX 5080. A second GPU worker that follows the same one-job rule.",
     runs: ["ComfyUI image and video renders", "Model inference for the local agent"],
     never: ["More than one GPU job at a time", "Takes a new ticket while its GPU is busy"]
   },
   {
-    id: "dell", name: "Dell laptop \u00b7 rhineserver", short: "SOC + job queue",
+    id: "dell", name: "Dell laptop", short: "SOC + job queue",
     role: ["soc", "orchestrator"], kind: "laptop", pos: [9, -1.5],
     what: "Ubuntu laptop with two jobs. It is the security desk every machine sends its logs to, and it hands out render jobs as tickets.",
     runs: ["Wazuh SOC server: collects logs, raises alerts", "The job queue that hands out render tickets (planned)", "A sandbox VM for testing changes safely", "CPU-only checks"],
@@ -69,9 +68,9 @@ const MACHINES = [
     never: ["Model work", "GPU jobs"]
   },
   {
-    id: "remote", name: "Phone / MacBook", short: "away, via VPN",
+    id: "remote", name: "Phone / laptop", short: "away, via VPN",
     role: "remote", kind: "remote", pos: [7.5, 11],
-    what: "Rhine's phone or MacBook when he is away from home. It reaches the lab through an encrypted VPN tunnel to the router.",
+    what: "My phone or laptop when I'm away from home. It reaches the lab through an encrypted VPN tunnel to the router.",
     runs: ["Remote check-ins over the VPN tunnel"],
     never: ["Runs lab jobs itself"]
   }
@@ -115,10 +114,10 @@ const TOUR = [
   { at: "overview",      caption: "This is my home lab from above. Every machine has one job, and they all talk through the router in the middle." },
   { at: "router",        caption: "The router is the edge of the network. Nothing reaches another machine without passing through it." },
   { at: "dell",          caption: "The Dell laptop is the control desk. It hands out render jobs as tickets, and every machine sends its security logs here for Wazuh to watch." },
-  { at: "durangamingpc", caption: "This PC does the heavy renders. One job per GPU at a time, so extra tickets wait in line beside it." },
-  { at: "stormcraft",    caption: "STORMCRAFT is a second GPU worker with the same rule: one job on the GPU, the rest wait their turn." },
+  { at: "gamingpc", caption: "This PC does the heavy renders. One job per GPU at a time, so extra tickets wait in line beside it." },
+  { at: "gpupc2",       caption: "This is a second GPU worker with the same rule: one job on the GPU, the rest wait their turn." },
   { at: "intelmac",      caption: "Finished renders land on the 2019 Intel Mac, which only does backups and storage." },
-  { at: "remote",        caption: "When I am away, my phone or MacBook reaches home through an encrypted VPN tunnel to the router." },
+  { at: "remote",        caption: "When I am away, my phone or laptop reaches home through an encrypted VPN tunnel to the router." },
   { at: "overview",      caption: "So work flows out from the Dell to the GPUs, results flow to storage, and security logs flow back to one place I can watch." }
 ];
 

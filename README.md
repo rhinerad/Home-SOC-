@@ -14,6 +14,8 @@ person (me) making every real decision.
 | **Change reviewers** | Two models from different families check every AI-proposed rule change | Bad changes approved by a reviewer dropped from 45% to 0.4% on held-out sets |
 | **Injection checker** | Screens text the models read for hidden instructions | Missed injections dropped from 28% to 20% after tuning against an attacker model, with 2 false alarms in 260 normal texts |
 
+![Before and after tuning, on held-out test sets](visuals/homesoc-results-chart.png)
+
 All numbers are from test sets the models were never trained on. The limits
 are spelled out below and in [section 7 of the write-up](visuals/homesoc-07-limits-next-steps.png).
 
@@ -48,6 +50,10 @@ has already failed.
 The model can only search alerts. Any write is refused by the Wazuh server
 (HTTP 403). Code-based guardrails check its output before I see it.
 
+A public, runnable version of the ticket-writing step, on sample alerts, is in
+[soc-ticket-assistant](https://github.com/rhinerad/soc-ticket-assistant). It measures a small
+model against a 14B one; for security alerts the small model fell short even after tuning.
+
 ## How it's graded
 
 ![Practice tests, a sealed final and pop quizzes](visuals/homesoc-03-how-its-graded.png)
@@ -59,6 +65,24 @@ checkpoints catches a different kind of problem, and no AI ever holds the keys
 to the live system.
 
 ![Eight checkpoints between an AI's idea and the live system](visuals/homesoc-04-change-pipeline.png)
+
+The same flow as a diagram. Only plain code and a person can say yes to the live system.
+
+```mermaid
+flowchart TD
+    T[Ticket I confirmed] --> P[Proposer model<br/>ticks boxes on a form]
+    P --> C[Code builds the rule<br/>and hashes the change]
+    C --> S[Disposable VM<br/>rehearses it on sample logs]
+    S --> G{Code gate<br/>real tier, lost detections?}
+    G -- fails --> X[Rejected with reason codes]
+    G -- passes --> R{Two reviewer models<br/>from different families}
+    R -- either rejects --> H[Goes to me]
+    R -- both approve --> A[I approve in a terminal<br/>the AI can't reach]
+    A --> L[Plain script applies<br/>the exact hashed change]
+    L --> V{Live probes pass?}
+    V -- no --> B[Automatic rollback]
+    V -- yes --> D[Done, logged in Wazuh]
+```
 
 ## Training the reviewers
 
@@ -93,7 +117,23 @@ The interactive versions of the graphics are in
 Detailed audit results for my own network (open ports, shares, accounts) are
 kept private on purpose.
 
+## What this means for a small business
+
+The same pattern works for any repetitive judgment call, like sorting support
+email or pulling fields out of invoices:
+
+1. Collect real examples and label the right answers.
+2. Measure the model on examples it has never seen, before any tuning.
+3. Tune the prompt (DSPy) or the weights (LoRA) and measure again on that same unseen set.
+4. Keep the AI on a short leash: read-only access, code checks on every output, and a person approving anything that changes something.
+
+The models run on your own hardware, so the data never leaves the building.
+
 ## Related
 
 - [local-agent-core](https://github.com/rhinerad/local-agent-core): the security core of my local AI agent (tool allowlist, approval gates, sandbox, quarantine, audit log), with tests
-- [LocalAIproject](https://github.com/rhinerad/LocalAIproject): the full local AI agent this lab protects
+- [soc-ticket-assistant](https://github.com/rhinerad/soc-ticket-assistant): alert-to-ticket on sample Wazuh-style alerts, comparing a plain small model, prompt tuning (DSPy GEPA), a LoRA fine-tune and a 14B model
+
+## License
+
+MIT. See [LICENSE](LICENSE).
