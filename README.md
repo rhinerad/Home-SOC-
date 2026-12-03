@@ -50,6 +50,10 @@ has already failed.
 The model can only search alerts. Any write is refused by the Wazuh server
 (HTTP 403). Code-based guardrails check its output before I see it.
 
+A public, runnable version of the ticket-writing step, on sample alerts, is in
+[soc-ticket-assistant](https://github.com/rhinerad/soc-ticket-assistant). It measures a small
+model against a 14B one; for security alerts the small model fell short even after tuning.
+
 ## How it's graded
 
 ![Practice tests, a sealed final and pop quizzes](visuals/homesoc-03-how-its-graded.png)
@@ -128,6 +132,7 @@ The models run on your own hardware, so the data never leaves the building.
 ## Related
 
 - [local-agent-core](https://github.com/rhinerad/local-agent-core): the security core of my local AI agent (tool allowlist, approval gates, sandbox, quarantine, audit log), with tests
+- [soc-ticket-assistant](https://github.com/rhinerad/soc-ticket-assistant): alert-to-ticket on sample Wazuh-style alerts, comparing a plain small model, prompt tuning (DSPy GEPA), a LoRA fine-tune and a 14B model
 
 ## License
 
